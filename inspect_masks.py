@@ -133,5 +133,10 @@ def display_mask_and_pet(pet_name):
     # Display the pet image and mask concurrently
     graph_pet_and_mask(pet_image, pet_mask, cmap)
 
-display_mask_and_pet("Abyssinian_1")  # Example usage with a specific pet name
-display_mask_and_pet("chihuahua_1")  # Example usage with another specific pet name
+def main():
+    # Example usage with specific pet names
+    display_mask_and_pet("Abyssinian_1")
+    display_mask_and_pet("chihuahua_1")
+
+if __name__ == "__main__":
+    main()
