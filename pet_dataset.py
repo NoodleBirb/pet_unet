@@ -5,7 +5,7 @@ import torch
 from torch.utils.data import Dataset
 
 class PetDataset(Dataset):
-    def __init__(self, image_dir, mask_dir, training_path, resize_width=128, resize_height=128):
+    def __init__(self, image_dir="data/images", mask_dir="data/annotations/trimaps", training_path="data/annotations", resize_width=128, resize_height=128):
         self.image_dir = image_dir
         self.mask_dir = mask_dir
         self.training_path = training_path
