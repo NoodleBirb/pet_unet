@@ -1,4 +1,17 @@
+# Python
 .venv/
-data/images/
-data/annotations/
 __pycache__/
+*.pyc
+
+# Dataset
+data/
+
+# Model weights and checkpoints
+*.pth
+*.pt
+*.ckpt
+
+# Training artifacts
+runs/
+logs/
+outputs/
