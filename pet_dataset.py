@@ -39,6 +39,9 @@ class PetDataset(Dataset):
         mask_resized = mask.resize((self.resize_width, self.resize_height), resample=Image.NEAREST)  # Resize to (resize_width, resize_height)
         mask_as_np = np.array(mask_resized)
         mask_tensor = torch.from_numpy(mask_as_np).long()  # Convert to long tensor
+        
+        # subtract 1 from mask_tensor to convert values from {1, 2, 3} to {0, 1, 2}
+        mask_tensor = mask_tensor - 1
 
         return pet_tensor, mask_tensor
 
