@@ -13,18 +13,22 @@ class BasicCNN(nn.Module):
     def forward(self, x):
         x = self.conv1(x)
         encode_features = self.relu(x)
-        pooled_features = self.pool(x)
+        pooled_features = self.pool(encode_features)
         return encode_features, pooled_features
 
-dataset = PD()
-dataloader = DataLoader(dataset, batch_size=4, shuffle=True, num_workers=0)
-network = BasicCNN()
+def main():
+    dataset = PD()
+    dataloader = DataLoader(dataset, batch_size=4, shuffle=True, num_workers=0)
+    network = BasicCNN()
 
-dataiterator = iter(dataloader)
-first_batch = next(dataiterator)
+    dataiterator = iter(dataloader)
+    first_batch = next(dataiterator)
 
-encode_features, pooled_features = network.eval()(first_batch[0])
+    encode_features, pooled_features = network.eval()(first_batch[0])
 
-print(first_batch[0].shape) # 4, 3, 128, 128
-print(encode_features.shape) # 4, 8, 64, 64
-print(pooled_features.shape) # 4, 8, 64, 64
+    print(first_batch[0].shape) # 4, 3, 128, 128
+    print(encode_features.shape) # 4, 8, 128, 128
+    print(pooled_features.shape) # 4, 8, 64, 64
+
+if __name__ == "__main__":
+    main()
