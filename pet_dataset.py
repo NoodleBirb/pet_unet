@@ -5,16 +5,17 @@ import torch
 from torch.utils.data import Dataset
 
 class PetDataset(Dataset):
-    def __init__(self, image_dir="data/images", mask_dir="data/annotations/trimaps", training_path="data/annotations", resize_width=128, resize_height=128):
+    def __init__(self, image_dir="data/images", mask_dir="data/annotations/trimaps", training_path="data/annotations", resize_width=128, resize_height=128, *, split="trainval"):
         self.image_dir = image_dir
         self.mask_dir = mask_dir
         self.training_path = training_path
         self.resize_width = resize_width
         self.resize_height = resize_height
         self.image_names = []
-        # get the training image names from trainval.txt in mask_dir
-        trainval_path = os.path.join(training_path, 'trainval.txt')
-        with open(trainval_path, 'r') as f:
+        if split not in ("trainval", "test"):
+            raise ValueError("split must be 'trainval' or 'test'")
+        split_path = os.path.join(training_path, f"{split}.txt")
+        with open(split_path, 'r') as f:
             # first column of each line is the image name without extension
             for line in f:
                 self.image_names.append(line.split()[0])
