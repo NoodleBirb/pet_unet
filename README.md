@@ -28,6 +28,18 @@ The model recovered 86.82% of the pet interior but only 47.99% of annotated boun
 
 [Summary](evaluation/summary.csv) · [Per-class metrics](evaluation/per_class.csv) · [Pixel counts](evaluation/confusion.csv) · [Training log](models/training_log.csv)
 
+### Comparison with other U-Net implementations
+
+All three models segment Oxford-IIIT Pet photos into pet, background, and boundary. Mean IoU is the average IoU across these three classes.
+
+| Model | Parameters | Evaluation split | Pet IoU | Mean IoU |
+|---|---:|---|---:|---:|
+| **Pet Cutout (this project)** | **487,331** | Corrected test set (3,662 photos) | **73.81%** | **66.38%** |
+| [Avaylon et al. (2022), U-Net without CRF](https://www.oajaiml.com/uploads/archivepdf/80481119.pdf#page=11) | — | Validation | 73.83% | 66.67% |
+| [aitazazahsan01/unet-from-scratch](https://github.com/aitazazahsan01/unet-from-scratch) | 17.3M | Test set (3,669 photos) | 82.33% | 75.26% |
+
+Pet Cutout trained entirely on a CPU and scored within 0.02 percentage points of the published baseline on pet IoU. The larger U-Net reported higher scores with about 35 times as many parameters. Differences in evaluation splits, annotation corrections, and training procedures limit direct comparisons.
+
 ## Architecture
 
 The [U-Net](unet.py) has **487,331 trainable parameters**. Each [encoder block](unet_blocks.py) applies two padded 3×3 convolutions with ReLU, saves the features for a skip connection, then halves the resolution with max pooling. Each decoder upsamples by nearest neighbor, concatenates the matching skip features, and applies another pair of convolutions.
