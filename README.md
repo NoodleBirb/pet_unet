@@ -2,7 +2,7 @@
 
 I built a small U-Net from scratch in PyTorch to learn how a model can recognize a pet and trace its outline in a photograph. The model assigns each pixel to one of three classes — **pet**, **background**, or **uncertain boundary**. The goal is to turn those predictions into transparent PNG cutouts.
 
-The project covers the full path from loading Oxford-IIIT Pet photographs and segmentation masks to training and evaluating the network on a CPU. The current output is a three-class mask. Transparent PNG export is the next step.
+The project covers the full path from loading Oxford-IIIT Pet photographs and masks to training on a CPU, evaluating the network, and exporting transparent PNGs.
 
 ![Best, median, and worst test examples with the original photo, annotated mask, prediction, and pet errors](evaluation/examples.png)
 
@@ -109,6 +109,37 @@ python evaluate.py
 ```
 
 This replaces the reports in `evaluation/` using every entry in the local `test.txt`. The evaluator also writes `pet_iou.csv`, ranked from lowest to highest pet IoU, and plots up to four tied worst cases in `examples.png`.
+
+### 5. Export a transparent PNG
+
+[The exporter](inference.py) takes a photo via `--input` and uses `models/best_unet.pth` by default. Use `--weights` for another trained state dictionary. The optional `--output` sets the PNG path. By default, the exporter writes `<photo>_cutout.png` beside the input and refuses to overwrite existing files.
+
+| `--mode` | Treatment of the predicted boundary |
+|---|---|
+| `soft` (default) | Estimate opacity as pet probability plus half the boundary probability at boundary pixels. Resize the alpha mask with bilinear interpolation. |
+| `hard` | Remove the boundary and keep only the predicted pet interior. |
+| `inclusive` | Keep the boundary and pet interior fully opaque. |
+| `all` | Save all three versions with separate filename suffixes from one prediction. |
+
+The exporter honors photo orientation and applies the resized mask to the original-resolution RGB pixels. The model predicts at 128 × 128, so thin fur and whiskers may be lost. Soft opacity is an approximation based on class probabilities.
+
+#### Test inference on a sample photo
+
+With the virtual environment active and `models/best_unet.pth` in place, run this from the repository root. It uses the first cat in the results figure above. Inference only needs the photo and trained weights, so you can also substitute your own photo without a mask.
+
+```powershell
+python inference.py --input data/images/British_Shorthair_271.jpg --output cutouts/cat.png --mode all
+```
+
+The exporter creates the `cutouts/` folder and prints three saved paths. Open the PNGs in a viewer that shows transparency as a checkerboard. Check that each image retains the original dimensions, the cat is visible, and the background is transparent. Compare the ears and paws across the three versions.
+
+| File | What to look for |
+|---|---|
+| `cat_hard.png` | The tightest outline, which may clip some fur. |
+| `cat_inclusive.png` | A wider outline that may include some background. |
+| `cat_soft.png` | Partially transparent edges where the model predicts a boundary. |
+
+To repeat the test, choose a new output name. If any of the three files already exists, the exporter stops before writing any of them.
 
 ## Future improvements
 
