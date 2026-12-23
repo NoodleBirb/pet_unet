@@ -1,8 +1,8 @@
 Metric,Value
-Test images,3669
-Mean cross-entropy,0.3732345224423719
-Pixel accuracy,0.861570286016498
-Macro IoU,0.6626913198156327
-Macro Dice,0.7801543550484976
-Mean per-image pet IoU,0.7266093976910604
-Images with defined pet IoU,3669
+Test images,3662
+Mean cross-entropy,0.36845711699602973
+Pixel accuracy,0.8623209713196768
+Macro IoU,0.6638173488348326
+Macro Dice,0.7809146486527866
+Mean per-image pet IoU,0.7282076059324059
+Images with defined pet IoU,3662

@@ -114,13 +114,18 @@ def plot_losses():
 
 
 def plot_examples(dataset, predictions, pet_iou, ranked):
-    fig, axes = plt.subplots(3, 4, figsize=(12, 10))
+    worst = ranked[pet_iou[ranked] == pet_iou[ranked[0]]]
+    print(f"Lowest pet IoU ({pet_iou[worst[0]]:.2%}):",
+          ", ".join(dataset.image_names[i] for i in worst))
+    # Preserve test split order on ties. Bound the figure size for weak checkpoints.
+    examples = [("Best", ranked[-1]), ("Median", ranked[len(ranked) // 2])]
+    examples.extend(("Worst", i) for i in worst[:4])
+    fig, axes = plt.subplots(len(examples), 4, figsize=(12, 3 * len(examples) + 1))
     cmap = ListedColormap(COLORS)
     error_colors = ("#151921", "#249658", "#e35449", "#5089ed")
     for ax, title in zip(axes[0], ("Photo", "Ground truth", "Prediction", "Pet errors")):
         ax.set_title(title)
-    for row, (label, idx) in enumerate(zip(("Best", "Median", "Worst"),
-                                          (ranked[-1], ranked[len(ranked) // 2], ranked[0]))):
+    for row, (label, idx) in enumerate(examples):
         image, target = dataset[int(idx)]
         actual, predicted = target.numpy(), predictions[idx]
         axes[row, 0].imshow(image.permute(1, 2, 0).numpy())
